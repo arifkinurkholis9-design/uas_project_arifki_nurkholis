@@ -1,0 +1,40 @@
+kind: wasmer.io/App.v0
+owner: arifkinurkholis9-design
+name: modul-pembelajaran-uas-251011701011
+package: .
+env:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  DB_CONNECTION: mysql
+  ADMIN_USERNAME: admin
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  LOG_CHANNEL: stderr
+  FILESYSTEM_DISK: local
+  FILESYSTEM_PUBLIC_ROOT: /app/public/storage
+  UPLOAD_DISK: public
+  FILESYSTEM_PUBLIC_URL: /storage
+  LARAVEL_STORAGE_PATH: /tmp/laravel-storage
+capabilities:
+  database:
+    engine: mysql
+locality:
+  regions:
+    - fr-roub1
+scaling:
+  mode: single_concurrency
+volumes:
+  - name: modul-uploads
+    mount: /app/public/storage
+jobs:
+  - name: migrate-database
+    trigger: post-deployment
+    timeout: 5m
+    action:
+      execute:
+        command: migrate
+        env:
+          APP_ENV: production
+          DB_CONNECTION: mysql
+app_id: da_nX3IVtVUE30o

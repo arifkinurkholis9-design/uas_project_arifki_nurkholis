@@ -44,8 +44,9 @@ class ModulPembelajaranController extends Controller
             'file.required' => 'File modul wajib dipilih.',
         ]);
 
-        $validated['gambar'] = $request->file('gambar')->store('modul/gambar', 'public');
-        $validated['file'] = $request->file('file')->store('modul/file', 'public');
+        $uploadDisk = config('filesystems.upload_disk', 'public');
+        $validated['gambar'] = $request->file('gambar')->store('modul/gambar', $uploadDisk);
+        $validated['file'] = $request->file('file')->store('modul/file', $uploadDisk);
         ModulPembelajaran::create($validated);
 
         return redirect()->route('admin.modul.index')->with('success', 'Data modul berhasil ditambahkan.');
@@ -81,21 +82,22 @@ class ModulPembelajaranController extends Controller
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx', 'max:10240'],
         ]);
 
+        $uploadDisk = config('filesystems.upload_disk', 'public');
+        $oldFiles = [];
+
         if ($request->hasFile('gambar')) {
-            if ($modulPembelajaran->gambar) {
-                Storage::disk('public')->delete($modulPembelajaran->gambar);
-            }
-            $validated['gambar'] = $request->file('gambar')->store('modul/gambar', 'public');
+            $validated['gambar'] = $request->file('gambar')->store('modul/gambar', $uploadDisk);
+            $oldFiles[] = $modulPembelajaran->gambar;
         }
 
         if ($request->hasFile('file')) {
-            if ($modulPembelajaran->file) {
-                Storage::disk('public')->delete($modulPembelajaran->file);
-            }
-            $validated['file'] = $request->file('file')->store('modul/file', 'public');
+            $validated['file'] = $request->file('file')->store('modul/file', $uploadDisk);
+            $oldFiles[] = $modulPembelajaran->file;
         }
 
         $modulPembelajaran->update($validated);
+        Storage::disk($uploadDisk)->delete(array_filter($oldFiles));
+
         return redirect()->route('admin.modul.index')->with('success', 'Data modul berhasil diperbarui.');
     }
 
@@ -104,7 +106,8 @@ class ModulPembelajaranController extends Controller
      */
     public function destroy(ModulPembelajaran $modulPembelajaran)
     {
-        Storage::disk('public')->delete([$modulPembelajaran->gambar, $modulPembelajaran->file]);
+        Storage::disk(config('filesystems.upload_disk', 'public'))
+            ->delete([$modulPembelajaran->gambar, $modulPembelajaran->file]);
         $modulPembelajaran->delete();
         return redirect()->route('admin.modul.index')->with('success', 'Data modul berhasil dihapus.');
     }

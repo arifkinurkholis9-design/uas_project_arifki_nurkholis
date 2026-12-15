@@ -7,6 +7,48 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## UAS Modul Pembelajaran
+
+This Laravel 12 application provides a public module catalogue and an authenticated admin area with CRUD, uploads, validation, and PDF export.
+
+### Local setup
+
+Requirements: PHP 8.3+, Composer, Node.js 24, and MySQL.
+
+1. Copy `.env.example` to `.env` and create the `db_uas_nim` MySQL database.
+2. Set a private `ADMIN_PASSWORD` in `.env`; do not commit `.env`.
+3. Run `composer install`, `npm ci`, and `php artisan key:generate`.
+4. Run `php artisan migrate --seed` and `php artisan storage:link`.
+5. Start the app with `php artisan serve`; build assets with `npm run build`.
+
+The local upload disk defaults to `public`. The seeder requires `ADMIN_PASSWORD` and creates or updates the admin account from the environment.
+
+### Wasmer Edge deployment
+
+The Wasmer configuration provisions a managed MySQL database in the `fr-roub1` region and a persistent volume for public uploads on the first deployment. Laravel reads Wasmer's `DB_NAME` value as a fallback for `DB_DATABASE`; `DB_HOST`, `DB_PORT`, `DB_USERNAME`, and `DB_PASSWORD` are injected by Wasmer. A post-deployment job runs database migrations and the production seeder against MySQL. The `.wasmerignore` file excludes `.env` files, the local SQLite database, and local uploads from the package.
+
+From this project directory, install and log in with the Wasmer CLI, then run `wasmer deploy`. Before deployment, add `APP_KEY`, `ADMIN_PASSWORD`, and the final `APP_URL` as secrets in Wasmer. Do not put these secrets in `app.yaml`, `wasmer.toml`, or Git.
+
+Production seeding creates or updates the admin and skips local demo modules because a new upload volume starts empty. The Wasmer database is new and does not copy data from the local MySQL database. Uploaded files are stored in the persistent volume and served from `/storage`.
+
+Wasmer's PHP package is WebAssembly-based. Verify the deployment URL, database connection, login, module CRUD/uploads, and PDF export after deployment before relying on it for submission.
+
+### Vercel Container deployment
+
+This project is a Laravel backend, not a static Vite site. The `Dockerfile` builds the Vite assets and serves Laravel through Apache/PHP. Vercel's Container Runtime is currently in beta. In Vercel Project Settings, set the Root Directory to `crud_uas_nim` and the Framework Preset to **Container**. Do not set the build command to `vite build`; the Dockerfile runs `npm ci` and `npm run build`.
+
+Configure these values in Vercel Environment Variables, not in this repository:
+
+- `APP_ENV=production`, `APP_DEBUG=false`, a generated `APP_KEY`, and the deployed `APP_URL`
+- External MySQL connection: `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`
+- `SESSION_DRIVER=database`, `CACHE_STORE=database`, and `LOG_CHANNEL=stderr`
+- Cloudflare R2 uploads: `UPLOAD_DISK=s3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION=auto`, `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_URL`, and `AWS_USE_PATH_STYLE_ENDPOINT=true`
+- `ADMIN_USERNAME` and a strong `ADMIN_PASSWORD` before running the seeder
+
+`AWS_URL` must be the public R2 custom domain for public module images and downloads. Run `php artisan migrate --force` against the external MySQL database before serving traffic, then seed an admin only after setting the admin environment values. Uploaded files must use R2 because container-local storage is temporary.
+
+For Vercel's container setup, see [Container Runtime](https://vercel.com/docs/functions/runtimes/container) and [Root Directory settings](https://vercel.com/docs/builds/configure-a-build#root-directory).
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

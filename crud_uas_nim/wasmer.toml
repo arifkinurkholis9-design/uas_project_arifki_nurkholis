@@ -1,0 +1,37 @@
+[package]
+name = "arifkinurkholis9-design/modul-pembelajaran-uas-251011701011"
+version = "0.1.5"
+description = "Katalog modul pembelajaran UAS"
+entrypoint = "run"
+
+[dependencies]
+"php/php" = "8.3.403"
+
+[fs]
+"/app/app" = "./app"
+"/app/artisan" = "./artisan"
+"/app/bootstrap" = "./bootstrap"
+"/app/config" = "./config"
+"/app/database" = "./database"
+"/app/public/" = "./public"
+"/app/resources" = "./resources"
+"/app/routes" = "./routes"
+"/app/vendor" = "./vendor"
+
+[[command]]
+name = "run"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-S", "localhost:8080", "-t", "/app/public", "/app/bootstrap/wasmer-router.php"]
+env = ["PHPRC=/app/config/wasmer-php.ini"]
+
+[[command]]
+name = "migrate"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["/app/bootstrap/wasmer-migrate.php"]
+env = ["PHPRC=/app/config/wasmer-php.ini"]

@@ -1,10 +1,11 @@
 @extends('layouts.app')
 
 @section('body')
+@php($uploadDisk = Storage::disk(config('filesystems.upload_disk', 'public')))
 <nav class="navbar navbar-light bg-white border-bottom py-2">
     <div class="container flex-nowrap px-3">
         <a class="navbar-brand d-flex align-items-center me-2 mb-0" href="/">
-            <span class="rounded-circle border border-primary overflow-hidden me-2 flex-shrink-0" style="width:38px;height:38px"><img src="{{ asset('arifki-profile.jpeg') }}" alt="Arifki Nurkholis" style="width:100%;height:100%;object-fit:cover"></span>
+            <span class="rounded-circle border border-primary overflow-hidden me-2 flex-shrink-0 bg-white" style="width:38px;height:38px"><img src="{{ asset('logo-unpam.png') }}" alt="Logo Universitas Pamulang" style="width:100%;height:100%;object-fit:contain"></span>
             <span class="lh-1">
                 <small class="d-block text-primary" style="font-size:.58rem">UNIVERSITAS PAMULANG</small>
                 <strong style="font-size:.82rem">MODUL PEMBELAJARAN</strong>
@@ -53,8 +54,8 @@
                 <div class="card h-100">
                     @if(Str::startsWith($modul->gambar, 'http'))
                         <img src="{{ $modul->gambar }}" class="card-img-top" style="height:180px;object-fit:cover" alt="{{ $modul->judul_modul }}">
-                    @elseif(Storage::disk('public')->exists($modul->gambar))
-                        <img src="{{ asset('storage/'.$modul->gambar) }}" class="card-img-top" style="height:180px;object-fit:cover" alt="{{ $modul->judul_modul }}">
+                    @elseif($uploadDisk->exists($modul->gambar))
+                        <img src="{{ $uploadDisk->url($modul->gambar) }}" class="card-img-top" style="height:180px;object-fit:cover" alt="{{ $modul->judul_modul }}">
                     @else
                         <div class="d-flex align-items-center justify-content-center bg-light" style="height:180px"><span class="display-4">📘</span></div>
                     @endif
@@ -64,8 +65,8 @@
                         <p class="text-secondary mb-2">{{ $modul->mata_kuliah }}</p>
                         <div class="d-flex justify-content-between align-items-center">
                             <small class="text-secondary">Terbit {{ $modul->tahun_terbit }}</small>
-                            @if(Storage::disk('public')->exists($modul->file))
-                                <a href="{{ asset('storage/'.$modul->file) }}" target="_blank" class="btn btn-sm btn-outline-primary">Unduh</a>
+                            @if($uploadDisk->exists($modul->file))
+                                <a href="{{ $uploadDisk->url($modul->file) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Unduh</a>
                             @endif
                         </div>
                     </div>

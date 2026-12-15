@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('body')
+@php($uploadDisk = Storage::disk(config('filesystems.upload_disk', 'public')))
 <nav class="navbar bg-white border-bottom py-3 fixed-top" style="height:68px">
     <div class="container-fluid px-4">
         <span class="navbar-brand mb-0 ms-lg-2">Dashboard</span>
@@ -38,12 +39,12 @@
                             <tr>
                                 <td>{{ $modul->id_modul }}</td>
                                 <td>
-                                    @if(Storage::disk('public')->exists($modul->gambar))
-                                        <img src="{{ asset('storage/'.$modul->gambar) }}" class="cover" alt="">
+                                    @if($uploadDisk->exists($modul->gambar))
+                                        <img src="{{ $uploadDisk->url($modul->gambar) }}" class="cover" alt="">
                                     @else <span class="text-secondary">-</span>@endif
                                 </td>
                                 <td>{{ $modul->judul_modul }}</td><td>{{ $modul->mata_kuliah }}</td><td>{{ $modul->jenjang }}</td>
-                                <td>@if(Storage::disk('public')->exists($modul->file))<a href="{{ asset('storage/'.$modul->file) }}" target="_blank">Lihat file</a>@else - @endif</td>
+                                <td>@if($uploadDisk->exists($modul->file))<a href="{{ $uploadDisk->url($modul->file) }}" target="_blank" rel="noopener">Lihat file</a>@else - @endif</td>
                                 <td>{{ $modul->tahun_terbit }}</td>
                                 <td>
                                     <div class="d-flex gap-1">

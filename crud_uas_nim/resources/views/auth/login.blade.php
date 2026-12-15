@@ -11,7 +11,7 @@
                 <div class="card p-4 p-md-5">
                     <div class="text-center mb-4">
                         <div class="rounded-circle overflow-hidden d-inline-flex align-items-center justify-content-center mb-3 border border-3 border-white shadow-sm" style="width:64px;height:64px">
-                            <img src="{{ asset('arifki-profile.jpeg') }}" alt="Foto profil Arifki Nurkholis" style="width:100%;height:100%;object-fit:cover">
+                            <img src="{{ asset('logo-unpam.png') }}" alt="Logo Universitas Pamulang" style="width:100%;height:100%;object-fit:contain;background:#fff">
                         </div>
                         <h4 class="fw-bold">Login Admin</h4>
                         <p class="text-secondary small">Masukkan username dan password</p>
